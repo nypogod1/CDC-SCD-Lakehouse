@@ -1,0 +1,32 @@
+<mxfile host="app.diagrams.net">
+<diagram name="CDC-SCD2-Lakehouse" id="a1">
+<mxGraphModel dx="1200" dy="700" grid="1" gridSize="10" page="1" pageWidth="1250" pageHeight="700">
+<root>
+<mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="pg" value="PostgreSQL (OLTP)&#xa;таблица accounts&#xa;WAL, REPLICA IDENTITY FULL" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="20" y="120" width="140" height="100" as="geometry"/></mxCell>
+<mxCell id="dbz" value="Debezium&#xa;(Kafka Connect)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1"><mxGeometry x="220" y="135" width="130" height="70" as="geometry"/></mxCell>
+<mxCell id="kfk" value="Kafka&#xa;topic pg.public.accounts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1"><mxGeometry x="410" y="135" width="140" height="70" as="geometry"/></mxCell>
+<mxCell id="spk" value="Spark Structured Streaming&#xa;микробатч 10 с&#xa;SCD Type 2 (MERGE + append)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="610" y="125" width="170" height="90" as="geometry"/></mxCell>
+<mxCell id="ice" value="Iceberg-таблица&#xa;dim_account_scd2&#xa;(Parquet на MinIO)" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1"><mxGeometry x="850" y="120" width="150" height="100" as="geometry"/></mxCell>
+<mxCell id="cat" value="Iceberg JDBC-каталог&#xa;(PostgreSQL catalog-db)" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1"><mxGeometry x="610" y="330" width="170" height="90" as="geometry"/></mxCell>
+<mxCell id="trn" value="Trino&#xa;SQL-движок" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1"><mxGeometry x="860" y="345" width="130" height="60" as="geometry"/></mxCell>
+<mxCell id="usr" value="Аналитик / бухгалтерия" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;" vertex="1" parent="1"><mxGeometry x="1090" y="335" width="40" height="80" as="geometry"/></mxCell>
+<mxCell id="e1" value="логическая репликация (pgoutput), чтение WAL" style="endArrow=classic;html=1;" edge="1" parent="1" source="pg" target="dbz"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e2" value="JSON-события c/u/d: before, after, op, ts_ms" style="endArrow=classic;html=1;" edge="1" parent="1" source="dbz" target="kfk"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e3" value="readStream, offsets в checkpoint" style="endArrow=classic;html=1;" edge="1" parent="1" source="kfk" target="spk"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e4" value="закрыть valid_to + INSERT новой версии" style="endArrow=classic;html=1;" edge="1" parent="1" source="spk" target="ice"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e5" value="метаданные таблицы" style="endArrow=classic;html=1;" edge="1" parent="1" source="spk" target="cat"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e6" value="метаданные таблицы" style="endArrow=classic;html=1;" edge="1" parent="1" source="trn" target="cat"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e7" value="чтение Parquet по S3" style="endArrow=classic;html=1;" edge="1" parent="1" source="trn" target="ice"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e8" value="SQL: состояние на дату (as-of)" style="endArrow=classic;html=1;" edge="1" parent="1" source="usr" target="trn"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="n1" value="Источник не нагружается SELECT-ами: читается только WAL" style="text;html=1;fontStyle=2;" vertex="1" parent="1"><mxGeometry x="20" y="240" width="300" height="40" as="geometry"/></mxCell>
+<mxCell id="l0" value="Легенда" style="text;html=1;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="20" y="470" width="80" height="20" as="geometry"/></mxCell>
+<mxCell id="l1" value="Источник" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="20" y="500" width="120" height="30" as="geometry"/></mxCell>
+<mxCell id="l2" value="CDC / транспорт" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1"><mxGeometry x="150" y="500" width="120" height="30" as="geometry"/></mxCell>
+<mxCell id="l3" value="Обработка" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="280" y="500" width="120" height="30" as="geometry"/></mxCell>
+<mxCell id="l4" value="Хранение (Lakehouse)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1"><mxGeometry x="410" y="500" width="140" height="30" as="geometry"/></mxCell>
+<mxCell id="l5" value="Доступ / запросы" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1"><mxGeometry x="560" y="500" width="130" height="30" as="geometry"/></mxCell>
+</root>
+</mxGraphModel>
+</diagram>
+</mxfile>
