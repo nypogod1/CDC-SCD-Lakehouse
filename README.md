@@ -22,7 +22,7 @@
 
 ## 3. Архитектура
 
-![architecture](architecture.png)
+![architecture](architecture.png) png схему смотреть в файле отчет.md
 
 Исходник: `architecture.drawio`. Стрелки подписаны, есть легенда цветов, висящих блоков нет.
 
