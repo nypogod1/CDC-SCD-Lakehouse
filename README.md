@@ -23,7 +23,7 @@
 
 ## 3. Архитектура
 
-![architecture](architecture.png)
+![architecture](architecture.png) пнг картинку смотреть в файле отчет.md
 
 Исходник: `architecture.drawio`. Стрелки подписаны, есть легенда цветов, висящих блоков нет.
 Блоки из курса: **CDC (Debezium→Kafka), SCD Type 2, микробатч-streaming (Spark SS), Lakehouse (Iceberg/MinIO/Trino)**.
